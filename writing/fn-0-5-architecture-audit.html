@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your agents are blind to your own architecture. The audit. — Luis Arriaga</title>
+<meta name="description" content="Your agents can't audit your system. They run inside it, so they validate it. The fix: a stronger external reviewer + verify every finding on disk before you touch anything. 12 real issues found in a day.">
+<link rel="canonical" href="https://soyluisarca.com/writing/fn-0-5-architecture-audit.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="Your agents are blind to your own architecture. The audit.">
+<meta property="og:description" content="The fix: a stronger external reviewer + verify every finding on disk before you touch anything. 12 real issues found in a day.">
+<meta property="og:url" content="https://soyluisarca.com/writing/fn-0-5-architecture-audit.html">
+<meta property="og:image" content="https://www.soyluisarca.com/assets/cover-fn-0-5-architecture-audit.png">
+<meta property="og:site_name" content="soyluisarca.com">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your agents are blind to your own architecture. The audit.">
+<meta name="twitter:description" content="The fix: a stronger external reviewer + verify every finding on disk. 12 real issues found in a day.">
+<meta name="twitter:image" content="https://www.soyluisarca.com/assets/cover-fn-0-5-architecture-audit.png">
+
+<!-- Google Fonts: Space Grotesk + Inter (mismas del sitio) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============ PALETA CENIZA (monocromo frio) — identica a index.html ============ */
+:root{
+  --tinta:#0A0A0B;--grafito:#1C1D1F;--carbon:#2E3033;--acero:#4A4D52;--pizarra:#6E727A;
+  --plata:#9BA0A8;--humo:#C7CBD1;--perla:#E6E8EB;--hueso:#F4F5F6;--blanco:#FFFFFF;
+  --st:'Space Grotesk',sans-serif;--inter:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px;font-size:16px}
+body{font-family:var(--inter);background:var(--hueso);color:var(--tinta);line-height:1.6;-webkit-font-smoothing:antialiased}
+nav{position:sticky;top:0;z-index:100;background:var(--blanco);border-bottom:1px solid var(--humo)}
+.nav-inner{max-width:1120px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--st);font-weight:700;font-size:18px;letter-spacing:-.5px;color:var(--tinta);text-decoration:none}
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{color:var(--acero);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--tinta)}
+.lang-btn{font-family:var(--st);font-size:12px;font-weight:600;padding:6px 14px;border:1px solid var(--carbon);border-radius:100px;background:none;cursor:pointer;color:var(--tinta);transition:.2s}
+.lang-btn:hover{background:var(--tinta);color:var(--blanco)}
+.menu-btn{display:none;background:none;border:none;font-size:24px;color:var(--tinta);cursor:pointer}
+.hero{background:var(--tinta);color:var(--blanco);padding:64px 24px 58px}
+.hero-inner{max-width:1120px;margin:0 auto}
+.kicker{font-family:var(--st);font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--plata);margin-bottom:26px}
+.hero .meta{margin-top:0;font-size:14px;color:var(--pizarra)}
+.hero .meta b{color:var(--humo);font-weight:500}
+.hero .meta .lang{font-family:var(--st);font-size:10px;letter-spacing:1.5px;border:1px solid var(--carbon);padding:2px 9px;border-radius:100px;margin-left:10px}
+.article-wrap{padding:72px 24px 90px}
+.article{max-width:760px;margin:0 auto}
+.article p{font-size:17.5px;color:var(--acero);line-height:1.78;margin-bottom:22px}
+.article h1{font-family:var(--st);font-weight:600;font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-.8px;color:var(--tinta);margin:0 0 30px}
+.article h2{font-family:var(--st);font-weight:600;font-size:clamp(21px,2.8vw,28px);line-height:1.25;letter-spacing:-.4px;color:var(--tinta);margin:56px 0 18px;padding-top:22px;border-top:1px solid var(--humo)}
+.article strong{color:var(--tinta);font-weight:600}
+.article em{font-style:italic;color:var(--tinta)}
+.article ul{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-direction:column;gap:14px}
+.article li{position:relative;padding-left:20px;font-size:16.5px;color:var(--acero);line-height:1.72}
+.article li:before{content:"";position:absolute;left:0;top:12px;width:9px;height:1px;background:var(--plata)}
+.article li strong{color:var(--tinta);font-weight:600}
+.cover-frame{width:100%;aspect-ratio:5/2;overflow:hidden;border-radius:12px;margin:0 0 34px;display:block;position:relative}
+.cover-frame img{width:100%;height:100%;object-fit:cover;display:block;border:none;border-radius:0;margin:0}
+.cover-frame.empty{border:1px dashed var(--humo);opacity:.4}
+.back{margin-top:64px;padding-top:28px;border-top:1px solid var(--humo)}
+.back a{font-family:var(--st);font-weight:600;font-size:14px;color:var(--tinta);text-decoration:none}
+.back a:hover{opacity:.7}
+footer{background:var(--tinta);color:var(--blanco);padding:50px 24px;text-align:center}
+footer .h{font-family:var(--st);font-weight:600;font-size:20px;margin-bottom:10px}
+footer .line{color:var(--pizarra);font-size:13px}
+footer .line a{color:var(--plata);text-decoration:none}
+footer .line a:hover{color:var(--blanco)}
+@media(max-width:760px){
+  .nav-links{display:none}
+
+  .nav-links.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--blanco);padding:16px 24px;border-bottom:1px solid var(--humo);gap:20px}
+  .menu-btn{display:block;margin-left:12px;padding:0}
+  .hero{padding:52px 20px 46px}
+  .article-wrap{padding:52px 20px 72px}
+  .article p{font-size:17px}
+}
+</style>
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-B6ZK3ZRVG6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-B6ZK3ZRVG6');
+</script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="../">soyluisarca</a>
+    <div class="nav-links">
+      <a href="../#sobre" data-i18n="nav_sobre">about</a>
+      <a href="../#proyectos" data-i18n="nav_proyectos">projects</a>
+      <a href="../#github" data-i18n="nav_github">github</a>
+      <a href="./" class="active" data-i18n="nav_writing">field notes</a>
+      <a href="../#contacto" data-i18n="nav_contacto">contact</a>    
+    </div>
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">ES</button>
+    <button class="menu-btn" onclick="toggleMenu()">&#9776;</button>
+  </div>
+</nav>
+
+<!-- CABECERA -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker" data-i18n="kicker">Field Notes · FN 0.5</div>
+    <div class="meta"><b>Luis Arriaga</b> · <span data-i18n="date">Septiembre 2026</span><span class="lang">EN</span></div>
+  </div>
+</header>
+
+<main class="article-wrap">
+  <article class="article" id="article-body"></article>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="h">soyluisarca</div>
+  <div class="line">© 2026 · <a href="../">soyluisarca.com</a></div>
+</footer>
+
+<script>
+const I18N = {
+  es: {
+    title:"Your agents are blind to your own architecture. The audit. — Luis Arriaga",
+    nav_sobre:"sobre",nav_proyectos:"proyectos",nav_github:"github",nav_writing:"field notes",nav_contacto:"contacto",
+    kicker:"Field Notes · FN 0.5",date:"Septiembre 2026",back:"← Todos los artículos",
+    body:`<div class="cover-frame"><img src="../assets/cover-fn-0-5-architecture-audit.png" alt="Field Notes" loading="eager"></div>
+<h1>Tus agentes están ciegos a tu propia arquitectura. La auditoría.</h1>
+
+<p>Tus propios agentes no pueden ver los problemas de tu sistema. Corren dentro de él, así que lo validan. Un cron lee la columna equivocada, los schedules disparan en el timezone equivocado, el lead magnet de tu sitio público es un placeholder de 535 bytes — y nada te avisa, porque todo reporta éxito.</p>
+
+<p>Esta semana corrí una auditoría que encontró y arregló doce problemas reales en un día. Problemas que mi sistema había estado cargando en silencio.</p>
+
+<p>El método: no audites a tus agentes con tus agentes. Trae un modelo más fuerte que tu orquestador, dale el mapa honesto de lo que tu sistema de verdad corre, y verifica cada hallazgo contra el estado real antes de tocar cualquier cosa.</p>
+
+<p>Este es el método completo — el mapa, el prompt de revisión, las reglas de severidad y la disciplina de solo lectura. Es transferible a cualquier sistema multi-agente.</p>
+
+<h2>1. Por qué la autovalidación es ciega —</h2>
+
+<p>Los agentes reportan lo que se les dijo que hicieran, no lo que está mal. Un trabajo que lee "pendiente" en lugar de pedidos confirmados registra éxito todos los días — el número simplemente está mal. Un timezone de -00:00 en vez de -06:00 no da error; dispara a la hora equivocada. Memoria al 95% no falla; en silencio deja de aprender.</p>
+
+<p>Ninguno de estos sale como error. Salen como deriva. Y la deriva se compone hasta costarte una semana real.</p>
+
+<p>Tus agentes de producción son la herramienta equivocada para revisar producción. Están demasiado cerca. La solución es salirte del sistema y mirarlo con ojos frescos y más fuertes.</p>
+
+<h2>2. El mapa: lo que le entregas al reviewer —</h2>
+
+<p>La auditoría es tan buena como su entrada. No le entregas al reviewer tu idea del sistema — le entregas lo que el sistema de verdad corre. Exporta:</p>
+
+<ul>
+  <li>→ Cada trabajo programado con su config real (cadencia, timezone, objetivo, qué lee y qué escribe).</li>
+  <li>→ El mapa real de tareas de la operación — lo que de verdad se ejecuta, no lo que crees que debería.</li>
+  <li>→ El estado en disco: archivos, bases de datos, configs, la fuente de verdad viva.</li>
+  <li>→ Presupuesto de contexto por pieza: cuánto contexto carga cada agente/trabajo, y qué tan lleno está.</li>
+</ul>
+
+<p>En mi caso esto fue un mapa de ~10,700 caracteres. Si el mapa está mal, la auditoría está mal — así que gasta la hora en hacerlo honesto, no impresionante.</p>
+
+<p>Si no puedes producir el mapa — si tus agentes corren sin logs y no hay a dónde mirar — eso no es un bloqueo. Es el hallazgo número uno. Una auditoría no puede arreglar un sistema sin observabilidad.</p>
+
+<h2>3. El reviewer: más fuerte, externo, desechable —</h2>
+
+<p>Usa un modelo con más capacidad de razonamiento que tu orquestador de todos los días. Dos propiedades importan:</p>
+
+<ul>
+  <li>→ <strong>Más fuerte</strong> — tu modelo de trabajo tiene buen criterio operativo, pero un techo para detectar problemas estructurales. La auditoría es donde pagas por un cerebro más grande por unas horas.</li>
+  <li>→ <strong>Externo y desechable</strong> — no vive en tu sistema, así que no está invertido en que tu sistema esté bien. Esa distancia es justo el punto. Tráelo, toma el diagnóstico, déjalo ir.</li>
+</ul>
+
+<p>Dale el mapa y un solo trabajo: encontrar problemas estructurales, clasificados por severidad, cada uno con el razonamiento de por qué importa. Nada más.</p>
+
+<h2>4. El prompt de revisión (pega esto) —</h2>
+
+<p>"Estás auditando un sistema multi-agente de producción. Aquí está el mapa real de lo que corre: [mapa]. Encuentra problemas estructurales y operativos — no preferencias de estilo. Para cada hallazgo, clasifica la severidad: HIGH — rompe dinero, entrega o integridad de datos en silencio (datos equivocados contándose, trabajos en el timezone equivocado, un activo vivo que es falso, sin lugar donde aterricen las prospecciones). MEDIUM — derrochador o frágil, reparable sin urgencia. LOW — higiene. Para cada hallazgo di: el problema, por qué importa y la solución concreta. NO elogies el diseño. NO sugieras cambios que no puedas atar a un ítem específico del mapa. Si algo parece mal pero no puedes confirmarlo desde el mapa, márcalo como 'necesita verificación' — no lo afirmes como hecho."</p>
+
+<p>La regla de severidad es lo que hace el output actionable. Sin ella obtienes una pared de vibraciones. Con ella obtienes una fila de triaje.</p>
+
+<h2>5. Verifica todo en disco (el paso innegociable) —</h2>
+
+<p>El diagnóstico de un modelo es una hipótesis hasta que lo confirmas en el sistema real. Abre la config. Lee el cron. Revisa el archivo. Solo lo que verifiques en disco se toca. Nada se aplica por confianza.</p>
+
+<p>Ahí es donde fracasan la mayoría de las auditorías — toman el diagnóstico y corren con él. Eso es solo equivocación-confianza más rápida.</p>
+
+<p>Una regla lo mantiene seguro: el reviewer es de solo lectura. Nunca recibe acceso de escritura al sistema que audita. Revisa; tú (o tu pod) arreglas. El auditor no puede romper producción mientras la mira.</p>
+
+<h2>6. Lo que la auditoría de verdad cazó (hallazgos reales) —</h2>
+
+<p>El valor está en lo mundano que fueron los ganadores. Ninguno salió como error:</p>
+
+<ul>
+  <li>→ Un cron tenía el menú completo embebido hardcodeado — los cambios de menú dejaban los cierres desactualizados.</li>
+  <li>→ Los schedules corrían en -00:00 en vez de -06:00 — los trabajos matutinos disparaban a la hora equivocada.</li>
+  <li>→ Los reportes de pedidos leían pedidos "pendientes" — contando cosas no confirmadas, sin trazabilidad de estado.</li>
+  <li>→ El lead magnet del sitio público era un PDF placeholder de 535 bytes — un documento real, en vivo para descarga.</li>
+  <li>→ No existía tabla para outreach — las prospecciones no tenían dónde aterrizar.</li>
+  <li>→ Una vertical no tenía cadencia de contenido — su marketing corría sobre nada.</li>
+  <li>→ El plan de distribución estaba pausado — el sistema podía producir pero no crecer.</li>
+  <li>→ Memoria al 95% — casi sin espacio para seguir aprendiendo.</li>
+</ul>
+
+<p>Ocho problemas. Ocho cosas que "funcionaban" todos los días estando mal. Ninguna crasheó. Todas costaban silenciosamente tiempo, precisión o crecimiento.</p>
+
+<h2>7. La frontera: el código se arregla solo, las decisiones escalan a un humano —</h2>
+
+<p>Los hallazgos se dividen en dos naturalezas, y saber cuál es cuál es la capa de gobernanza:</p>
+
+<ul>
+  <li>→ <strong>Código</strong> — timezone, columnas de cron, migraciones, placeholders. Reparables y verificables por el pod. La auditoría se los entrega a quienes cambian código.</li>
+  <li>→ <strong>Decisiones</strong> — si "pendiente" debería significar confirmado o no; qué vertical recibe cadencia; si despausar la distribución. Son llamadas de criterio. La auditoría las saca a la luz, pero un humano las firma.</li>
+</ul>
+
+<p>Una auditoría que auto-arregla todo decide sola. Una auditoría que solo reporta es teatro. La útil hace ambas cosas, y es explícita sobre cuál es cuál.</p>
+
+<h2>8. El reencuadre que importa: la estructura se sostuvo, la higiene derivó —</h2>
+
+<p>Esto fue lo que me sorprendió. La auditoría encontró fallas reales — pero ninguna estaba en la arquitectura. Los PMs, la regla de profundidad, los peers, la frontera de decisión: todo se sostuvo. Lo que derivó fue la higiene operativa — un timezone, una columna, un placeholder, una tabla que faltaba.</p>
+
+<p>Esa es la distinción que vale la pena internalizar. Cuando tu estructura está diseñada alrededor de roles y responsabilidades (no de una versión), una auditoría encuentra deriva de ejecución, no falla de diseño. Y la deriva de ejecución se arregla en un día. La falla de diseño habría costado un mes.</p>
+
+<h2>Lo que esto significa para ti —</h2>
+
+<p>No necesitas background de desarrollo para correr esto. Necesitas tres cosas: un mapa honesto de lo que corre tu sistema, acceso a un modelo más fuerte por unas horas, y la disciplina de verificar antes de cambiar cualquier cosa — más un reviewer que nunca toca lo que revisa.</p>
+
+<p>Corre la auditoría cuando algo grande cambie — un release mayor, una vertical nueva, una fuente de ingresos nueva. No a diario. Es deliberadamente cara y deliberadamente rara.</p>
+
+<p>Tus agentes no te van a decir que están derivando. Eso no es un bug en ellos. Es la naturaleza de estar dentro de un sistema. La solución es salirse de vez en cuando — con ojos más fuertes y manos de solo lectura.</p>
+
+<p>Diseñado, no codificado.</p>
+
+<p><strong>El movimiento de esta semana:</strong> exporta lo que tu sistema de verdad corre — cada trabajo, cada tarea, la config real. No lo audites todavía. Solo construye el mapa. Si no puedes producirlo en una hora, ese es tu primer hallazgo.</p>
+
+    <div class="back"><a href="./" data-i18n="back">← Todos los artículos</a></div>`
+  },
+  en: {
+    title:"Your agents are blind to your own architecture. The audit. — Luis Arriaga",
+    nav_sobre:"about",nav_proyectos:"projects",nav_github:"github",nav_writing:"field notes",nav_contacto:"contact",
+    kicker:"Field Notes · FN 0.5",date:"September 2026",back:"← All articles",
+    body:`<div class="cover-frame"><img src="../assets/cover-fn-0-5-architecture-audit.png" alt="Field Notes" loading="eager"></div>
+<h1>Your agents are blind to your own architecture. The audit.</h1>
+
+<p>Your own agents can't see the problems in your system. They run inside it, so they validate it. A cron reads the wrong column, schedules fire on the wrong timezone, the lead magnet on your public site is a 535-byte placeholder — and nothing tells you, because everything reports success.</p>
+
+<p>This week I ran an audit that found and fixed twelve real issues in a day. Issues my system had been silently carrying.</p>
+
+<p>The method: don't audit your agents with your agents. Bring in a model stronger than your orchestrator, give it the honest map of what your system actually runs, and verify every finding against the real state before you touch anything.</p>
+
+<p>This is the full method — the map, the review prompt, the severity rules, and the read-only discipline. It's transferable to any multi-agent system.</p>
+
+<h2>1. Why self-validation is blind —</h2>
+
+<p>Agents report what they were told to do, not what's wrong. A job that reads "pending" instead of confirmed orders logs success every day — the number is just wrong. A timezone of -00:00 instead of -06:00 doesn't error; it fires at the wrong hour. Memory at 95% doesn't fail; it silently stops learning.</p>
+
+<p>None of these surface as errors. They surface as drift. And drift compounds until it costs you a real week.</p>
+
+<p>Your production agents are the wrong tool to review production. They're too close to it. The fix is to step outside the system and look at it with fresh, stronger eyes.</p>
+
+<h2>2. The map: what you hand the reviewer —</h2>
+
+<p>The audit is only as good as its input. You don't hand the reviewer your idea of the system — you hand it what the system actually runs. Export:</p>
+
+<ul>
+  <li>→ Every scheduled job with its real config (cadence, timezone, target, what it reads and writes).</li>
+  <li>→ The real task map of the operation — what actually executes, not what you think should.</li>
+  <li>→ State on disk: files, databases, configs, the live source of truth.</li>
+  <li>→ Context budget per piece: how much context each agent/job carries, and how full it is.</li>
+</ul>
+
+<p>In my case this was a ~10,700-character map. If the map is wrong, the audit is wrong — so spend the hour making it honest, not impressive.</p>
+
+<p>If you can't produce the map — if your agents run without logs and there's nowhere to look — that's not a blocker. It's finding number one. An audit can't fix a system with no observability.</p>
+
+<h2>3. The reviewer: stronger, external, disposable —</h2>
+
+<p>Use a model with more reasoning capacity than your day-to-day orchestrator. Two properties matter:</p>
+
+<ul>
+  <li>→ <strong>Stronger</strong> — your working model has good operational judgment but a ceiling for spotting structural problems. The audit is where you pay for a bigger brain for a few hours.</li>
+  <li>→ <strong>External and disposable</strong> — it doesn't live in your system, so it isn't invested in your system being fine. That distance is the whole point. Bring it in, get the diagnosis, let it go.</li>
+</ul>
+
+<p>Give it the map and one job: find structural issues, classified by severity, each with the reasoning for why it matters. Nothing else.</p>
+
+<h2>4. The review prompt (paste this) —</h2>
+
+<p>"You are auditing a production multi-agent system. Here is the real map of what it runs: [map]. Find structural and operational issues — not style preferences. For each finding, classify severity: HIGH — breaks money, delivery, or data integrity in silence (wrong data being counted, jobs on the wrong timezone, a live asset that's fake, no place for prospecting to land). MEDIUM — wasteful or fragile, fixable without urgency. LOW — hygiene. For every finding state: the issue, why it matters, and the concrete fix. Do NOT praise the design. Do NOT suggest changes you can't tie to a specific item in the map. If something looks wrong but you can't confirm it from the map, flag it as 'needs verification' — do not assert it as fact."</p>
+
+<p>The severity rule is what makes the output actionable. Without it you get a wall of vibes. With it you get a triage queue.</p>
+
+<h2>5. Verify everything on disk (the non-negotiable step) —</h2>
+
+<p>A model's diagnosis is a hypothesis until you confirm it in the real system. Open the config. Read the cron. Check the file. Only what you verify on disk gets touched. Nothing is applied on trust.</p>
+
+<p>This is where most audits fail — they take the diagnosis and run with it. That's just faster confident-wrongness.</p>
+
+<p>One rule keeps this safe: the reviewer is read-only. It never gets write access to the system it's auditing. It reviews; you (or your pod) fix. The auditor can't break production while it's looking at it.</p>
+
+<h2>6. What the audit actually caught (real findings) —</h2>
+
+<p>The value is in how mundane the winners were. None surfaced as an error:</p>
+
+<ul>
+  <li>→ A cron embedded the whole menu hardcoded — menu changes left closings stale.</li>
+  <li>→ Schedules ran on -00:00 instead of -06:00 — morning jobs fired at the wrong time.</li>
+  <li>→ Order reports read "pending" orders — counting unconfirmed things, no state traceability.</li>
+  <li>→ The lead magnet on the public site was a 535-byte placeholder PDF — a real document, live for download.</li>
+  <li>→ No table existed for outreach — prospecting had nowhere to land.</li>
+  <li>→ A vertical had no content cadence — its marketing ran on nothing.</li>
+  <li>→ The distribution plan was paused — the system could produce but not grow.</li>
+  <li>→ Memory sat at 95% — almost no room left to learn.</li>
+</ul>
+
+<p>Eight issues. Eight things that "worked" every day while being wrong. None crashed. All were silently costing time, accuracy, or growth.</p>
+
+<h2>7. The boundary: code fixes itself, decisions scale to a human —</h2>
+
+<p>The findings split into two natures, and knowing which is which is the governance layer:</p>
+
+<ul>
+  <li>→ <strong>Code</strong> — timezone, cron columns, migrations, placeholders. Fixable and verifiable by the pod. The audit hands these to the people who change code.</li>
+  <li>→ <strong>Decisions</strong> — "pending" should mean confirmed or not; which vertical gets cadence; whether to un-pause distribution. These are judgment calls. The audit surfaces them, but a human signs them.</li>
+</ul>
+
+<p>An audit that auto-fixes everything decides alone. An audit that only reports is theater. The useful one does both, and it's explicit about which is which.</p>
+
+<h2>8. The reframe that matters: structure held, hygiene drifted —</h2>
+
+<p>Here's what surprised me. The audit found real failures — but none of them were in the architecture. The PMs, the depth rule, the peers, the decision boundary: all held. What drifted was operational hygiene — a timezone, a column, a placeholder, a missing table.</p>
+
+<p>That's the distinction worth internalizing. When your structure is designed around roles and responsibilities (not a version), an audit finds execution drift, not design failure. And execution drift is fixable in a day. Design failure would have cost a month.</p>
+
+<h2>What this means for you —</h2>
+
+<p>You don't need a dev background to run this. You need three things: an honest map of what your system runs, access to a stronger model for a few hours, and the discipline to verify before you change anything — plus a reviewer that never touches what it reviews.</p>
+
+<p>Run it when something big changes — a major release, a new vertical, a new revenue stream. Not daily. It's deliberately expensive and deliberately rare.</p>
+
+<p>Your agents won't tell you they're drifting. That's not a bug in them. It's the nature of being inside a system. The fix is to step outside it occasionally — with stronger eyes and read-only hands.</p>
+
+<p>Designed, not coded.</p>
+
+<p><strong>The one move to make this week:</strong> export what your system actually runs — every job, every task, the real config. Don't audit it yet. Just build the map. If you can't produce it in an hour, that's your first finding.</p>
+
+    <div class="back"><a href="./" data-i18n="back">← All articles</a></div>`
+  }
+};
+
+let lang='en';
+function applyLang(l){
+  document.documentElement.lang = l;
+  document.title=I18N[l].title;
+  document.getElementById('article-body').innerHTML=I18N[l].body;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(I18N[l][k]!==undefined) el.innerHTML=I18N[l][k];
+  });
+  document.getElementById('langBtn').textContent = l==='en' ? 'ES' : 'EN';
+}
+function toggleLang(){lang = lang==='en' ? 'es' : 'en'; applyLang(lang);}
+const params=new URLSearchParams(window.location.search);
+if(params.get('lang')==='es') lang='es';
+applyLang(lang);
+
+/* Menu movil */
+function toggleMenu(){document.querySelector('.nav-links').classList.toggle('open')}
+document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelector('.nav-links').classList.remove('open')}));
+</script>
+</body>
+</html>

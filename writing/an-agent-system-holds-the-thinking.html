@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>An agent system doesn't run my businesses. It holds the thinking. — Luis Arriaga</title>
+<meta name="description" content="An agent system holds the thinking layer. The work stays human. A practical guide to which tasks AI actually owns — and which stay yours.">
+<link rel="canonical" href="https://soyluisarca.com/writing/an-agent-system-holds-the-thinking.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="An agent system doesn't run my businesses. It holds the thinking.">
+<meta property="og:description" content="An agent system holds the thinking layer. The work stays human. A practical guide to which tasks AI actually owns — and which stay yours.">
+<meta property="og:url" content="https://soyluisarca.com/writing/an-agent-system-holds-the-thinking.html">
+<meta property="og:image" content="https://www.soyluisarca.com/assets/cover-field-notes-series.png">
+<meta property="og:site_name" content="soyluisarca.com">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="An agent system doesn't run my businesses. It holds the thinking.">
+<meta name="twitter:description" content="An agent system holds the thinking layer. The work stays human.">
+<meta name="twitter:image" content="https://www.soyluisarca.com/assets/cover-field-notes-series.png">
+
+<!-- Google Fonts: Space Grotesk + Inter (mismas del sitio) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============ PALETA CENIZA (monocromo frio) — identica a index.html ============ */
+:root{
+  --tinta:#0A0A0B;
+  --grafito:#1C1D1F;
+  --carbon:#2E3033;
+  --acero:#4A4D52;
+  --pizarra:#6E727A;
+  --plata:#9BA0A8;
+  --humo:#C7CBD1;
+  --perla:#E6E8EB;
+  --hueso:#F4F5F6;
+  --blanco:#FFFFFF;
+  --st:'Space Grotesk',sans-serif;
+  --inter:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px;font-size:16px}
+body{font-family:var(--inter);background:var(--hueso);color:var(--tinta);line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* ============ NAVBAR (misma estructura que index.html) ============ */
+nav{position:sticky;top:0;z-index:100;background:var(--blanco);border-bottom:1px solid var(--humo)}
+.nav-inner{max-width:1120px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--st);font-weight:700;font-size:18px;letter-spacing:-.5px;color:var(--tinta);text-decoration:none}
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{color:var(--acero);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--tinta)}
+.lang-btn{font-family:var(--st);font-size:12px;font-weight:600;padding:6px 14px;border:1px solid var(--carbon);border-radius:100px;background:none;cursor:pointer;color:var(--tinta);transition:.2s}
+.lang-btn:hover{background:var(--tinta);color:var(--blanco)}
+.menu-btn{display:none;background:none;border:none;font-size:24px;color:var(--tinta);cursor:pointer}
+
+/* ============ CABECERA DEL ENSAYO (oscura) ============ */
+.hero{background:var(--tinta);color:var(--blanco);padding:64px 24px 58px}
+.hero-inner{max-width:1120px;margin:0 auto}
+.kicker{font-family:var(--st);font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--plata);margin-bottom:26px}
+.hero .meta{margin-top:0;font-size:14px;color:var(--pizarra)}
+.hero .meta b{color:var(--humo);font-weight:500}
+.hero .meta .lang{font-family:var(--st);font-size:10px;letter-spacing:1.5px;border:1px solid var(--carbon);padding:2px 9px;border-radius:100px;margin-left:10px}
+
+/* ============ CUERPO DEL ENSAYO ============ */
+.article-wrap{padding:72px 24px 90px}
+.article{max-width:760px;margin:0 auto}
+.article p{font-size:17.5px;color:var(--acero);line-height:1.78;margin-bottom:22px}
+.article h1{font-family:var(--st);font-weight:600;font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-.8px;color:var(--tinta);margin:0 0 30px}
+.article h2{font-family:var(--st);font-weight:600;font-size:clamp(21px,2.8vw,28px);line-height:1.25;letter-spacing:-.4px;color:var(--tinta);margin:56px 0 18px;padding-top:22px;border-top:1px solid var(--humo)}
+.article strong{color:var(--tinta);font-weight:600}
+.article em{font-style:italic;color:var(--tinta)}
+.article ul{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-direction:column;gap:14px}
+.article li{position:relative;padding-left:20px;font-size:16.5px;color:var(--acero);line-height:1.72}
+.article li:before{content:"";position:absolute;left:0;top:12px;width:9px;height:1px;background:var(--plata)}
+.article li strong{color:var(--tinta);font-weight:600}
+
+.cover-frame{width:100%;aspect-ratio:5/2;overflow:hidden;border-radius:12px;margin:0 0 34px;display:block;position:relative}
+.cover-frame img{width:100%;height:100%;object-fit:cover;display:block;border:none;border-radius:0;margin:0}
+.cover-frame.empty{border:1px dashed var(--humo);opacity:.4}
+
+.back{margin-top:64px;padding-top:28px;border-top:1px solid var(--humo)}
+.back a{font-family:var(--st);font-weight:600;font-size:14px;color:var(--tinta);text-decoration:none}
+.back a:hover{opacity:.7}
+
+/* ============ FOOTER (mismo que index.html) ============ */
+footer{background:var(--tinta);color:var(--blanco);padding:50px 24px;text-align:center}
+footer .h{font-family:var(--st);font-weight:600;font-size:20px;margin-bottom:10px}
+footer .line{color:var(--pizarra);font-size:13px}
+footer .line a{color:var(--plata);text-decoration:none}
+footer .line a:hover{color:var(--blanco)}
+
+/* Responsive */
+@media(max-width:760px){
+  .nav-links{display:none}
+
+  .nav-links.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--blanco);padding:16px 24px;border-bottom:1px solid var(--humo);gap:20px}
+  .menu-btn{display:block;margin-left:12px;padding:0}
+  .hero{padding:52px 20px 46px}
+  .article-wrap{padding:52px 20px 72px}
+  .article p{font-size:17px}
+}
+</style>
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-B6ZK3ZRVG6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-B6ZK3ZRVG6');
+</script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="../">soyluisarca</a>
+    <div class="nav-links">
+      <a href="../#sobre" data-i18n="nav_sobre">about</a>
+      <a href="../#proyectos" data-i18n="nav_proyectos">projects</a>
+      <a href="../#github" data-i18n="nav_github">github</a>
+      <a href="./" class="active" data-i18n="nav_writing">field notes</a>
+      <a href="../#contacto" data-i18n="nav_contacto">contact</a>    
+    </div>
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">ES</button>
+    <button class="menu-btn" onclick="toggleMenu()">&#9776;</button>
+  </div>
+</nav>
+
+<!-- CABECERA (el H1 vive en el cuerpo del ensayo: uno solo por pagina) -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker" data-i18n="kicker">Field notes · Article</div>
+    <div class="meta"><b>Luis Arriaga</b> · <span data-i18n="date">September 2026</span><span class="lang">EN</span></div>
+  </div>
+</header>
+
+<!-- ===== HUB CONTENT START ===== -->
+<main class="article-wrap">
+  <article class="article">
+<div class="cover-frame empty"></div>
+<div id="article-body">
+<h1>An agent system doesn't run my businesses. It holds the thinking.</h1>
+
+<p>I run three businesses — AI, tattooing, and meal prep — on one agent system, with no dev background.</p>
+
+<p>None of them is a SaaS that moves on its own. That's the part every "AI runs my business" post skips.</p>
+
+<p>My operation has a kitchen that needs cooking, a chair that needs a person in it, a car that needs driving. Strip the agents away and the businesses still run. Strip the humans away and they stop the same day.</p>
+
+<p>So when I say one agent system runs three businesses, here's what I actually mean: the system holds the thinking. The work stays human.</p>
+
+<p>The real question was never "how do I get agents to do everything." It was "which layer do the agents hold, and where does the work stay mine."</p>
+
+<p>That line is the whole architecture. Here's how I draw it.</p>
+
+<h2>1. The promise worth correcting —</h2>
+
+<p>The dominant story is autonomy: a system that runs the company while you watch. Good story. It also tells you nothing about where to put an agent in a real operation.</p>
+
+<p>"Running a business" is not one task. It's two layers stacked:</p>
+
+<ul>
+  <li>→ The <strong>thinking work</strong> — planning, coordinating, tracking, remembering, drafting, researching. It moves information and holds context.</li>
+  <li>→ The <strong>doing work</strong> — cooking, tattooing, driving, delivering, selling. It moves matter, or it spends judgment and attention.</li>
+</ul>
+
+<p>Most agent content collapses both into one word — "automation" — then promises to automate both. In practice, agents own the first layer and can't touch the second. A model can plan the kitchen schedule. It can't cook the meal. A model can draft the reply. It can't read the room across from a tattoo client.</p>
+
+<p>Stop treating autonomy as the goal. Treat the split as the design.</p>
+
+<h2>2. The split —</h2>
+
+<p>Once you see the two layers, the line is easy.</p>
+
+<p><strong>The system holds:</strong> planning and sequencing · coordination across projects, people, and tools · the record — logs, jobs, what actually happened · drafts · research · review · scheduling.</p>
+
+<p><strong>The human owns:</strong> the physical work · the customer conversation · judgment calls with real stakes · the final approval, the publish, the send · anything that needs a body in a room.</p>
+
+<p>Naming the line is not a limitation I accepted. It's the choice that makes the system work.</p>
+
+<h2>3. What actually runs on the thinking layer —</h2>
+
+<p>Abstractions are cheap. Here's the split inside each business:</p>
+
+<ul>
+  <li>→ <strong>Meal prep:</strong> generates the weekly menu, consolidates orders, plans the kitchen, lays out delivery routes, calculates macros. Cooking, packing, driving: human.</li>
+  <li>→ <strong>Tattooing:</strong> prepares content, drafts posts, coaches the craft. The tattooing: human.</li>
+  <li>→ <strong>AI:</strong> drafts the weekly hub, runs the research, keeps the calendar honest about what's already published. The voice, the edit, the publish: human.</li>
+  <li>→ <strong>Distribution:</strong> finds the right founders, drafts one tailored reply, logs real outreach data. The send: human.</li>
+</ul>
+
+<p>Same shape across all four. The system thinks. The hands stay mine.</p>
+
+<h2>4. Architecture, not compromise —</h2>
+
+<p>It's tempting to read the split as "the agents aren't good enough yet." Wrong frame. Wrong design.</p>
+
+<p>The system's real job is <strong>coordination</strong>, not labor. Coordination is holding context across time, people, and tools — remembering what was decided, tracking what's pending, connecting a menu to an order to a route to a payment. Invisible, endless, and exactly where an operator burns their best hours without producing anything. It's the tax you pay to keep the parts talking.</p>
+
+<p>Put the system there. Keep the human where judgment and bodies are required. Design the handoff on purpose.</p>
+
+<h2>5. The approval gates —</h2>
+
+<p>The most important part of the design is where the system stops.</p>
+
+<ul>
+  <li>→ Nothing publishes without me. The system drafts. I hit publish.</li>
+  <li>→ Nothing sends without me. The system prepares. I decide.</li>
+  <li>→ No payment moves without me. The system tracks. A human confirms.</li>
+</ul>
+
+<p>These aren't friction to remove later. They're the boundary that makes it trustworthy. The system proposes. The human executes.</p>
+
+<p>An agent system that executes anything without you isn't more advanced. It's less accountable.</p>
+
+<h2>6. The test —</h2>
+
+<p>One question cuts through every task: <strong>does it need judgment, or a body?</strong></p>
+
+<ul>
+  <li>→ Judgment or a body → human.</li>
+  <li>→ Holds context and coordinates → system.</li>
+</ul>
+
+<p>"Write the weekly menu" → the system. "Cook it" → human. "Draft the reply" → the system. "Send it and own the relationship" → human.</p>
+
+<p>The test holds because it asks about the nature of the work, not the hype of the week.</p>
+
+<h2>7. The real unlock —</h2>
+
+<p>The system doesn't replace the work. It absorbs the hundred small acts of holding, tracking, and connecting that live between the tasks — the part that never shows up on a to-do list but eats the day.</p>
+
+<p>Not less work. The right work, with the attention it deserves.</p>
+
+<p>That's the difference between an operator who survives their own operation and one who gets to build inside it.</p>
+
+<h2>8. Starting from zero —</h2>
+
+<p>Don't automate the work first. Map the coordination.</p>
+
+<p>Spend one honest hour listing every real task in your week — not the tasks you think you do, the ones you actually do. Mark each with the test. You'll find the coordination pile is bigger than you expected, and it's exactly the layer an agent system holds well. The doing pile is smaller, and it's the part worth protecting.</p>
+
+<p>Automate the coordination first. Keep the work human on purpose. Then design the handoff.</p>
+
+<p><strong>Coordination is the tax. The system pays it. The work gets my full attention.</strong></p>
+
+<p><strong>The one move this week:</strong> List every task in your operation. Mark each: <em>judgment or a body?</em> → human. <em>holds context and coordinates?</em> → system. Move one of the second kind this week.</p>
+</div>
+
+    <div class="back">
+      <a href="./" data-i18n="back">&larr; All articles</a>
+    </div>
+  </article>
+</main>
+<!-- ===== HUB CONTENT END ===== -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="h">soyluisarca</div>
+  <div class="line">© 2026 · <a href="../">soyluisarca.com</a></div>
+</footer>
+
+<script>
+/* El ensayo es contenido EN (entregado por Vortex, no se traduce).
+   El toggle solo cambia el chrome de la pagina. */
+const I18N = {
+  es: { nav_sobre:"sobre", nav_proyectos:"proyectos", nav_github:"github", nav_writing:"field notes", nav_contacto:"contacto", title:"Un sistema de agentes no corre mis negocios. Sostiene el pensamiento. — Luis Arriaga",
+        kicker:"Field notes · Artículo", date:"Septiembre 2026", back:"&larr; Todos los artículos" },
+  en: { nav_sobre:"about", nav_proyectos:"projects", nav_github:"github", nav_writing:"field notes", nav_contacto:"contact", title:"An agent system doesn't run my businesses. It holds the thinking. — Luis Arriaga",
+        kicker:"Field notes · Article", date:"September 2026", back:"&larr; All articles" }
+};
+let lang='en';
+const EN_BODY = document.getElementById('article-body').innerHTML;
+const ES_BODY = "<h1>Un sistema de agentes no maneja mis negocios. Sostiene el pensamiento.</h1>\n\n<p>Llevo tres negocios (IA, tatuajes y comida preparada) sobre un solo sistema de agentes, y no tengo formación de desarrollador.</p>\n\n<p>Ninguno es un SaaS que avanza solo. Esa es la parte que todos los posts de \"la IA maneja mi negocio\" se saltan.</p>\n\n<p>Mi operación tiene una cocina que necesita que alguien cocine, una silla que necesita a una persona sentada, un carro que necesita que alguien maneje. Quita los agentes y los negocios siguen. Quita a las personas y ese mismo día se detienen.</p>\n\n<p>Así que cuando digo que un sistema de agentes lleva tres negocios, esto es lo que quiero decir: el sistema sostiene el pensamiento. El trabajo sigue siendo humano.</p>\n\n<p>La pregunta real nunca fue \"cómo hago que los agentes hagan todo\". Fue \"qué capa sostienen los agentes y dónde el trabajo sigue siendo mío\".</p>\n\n<p>Esa línea es toda la arquitectura. Así es como la trazo.</p>\n\n<h2>1. La promesa que vale la pena corregir</h2>\n\n<p>La historia dominante es la autonomía: un sistema que maneja la empresa mientras tú miras. Buena historia. También no te dice nada sobre dónde meter un agente en una operación real.</p>\n\n<p>\"Manejar un negocio\" no es una sola tarea. Son dos capas encimadas:</p>\n\n<ul>\n  <li>→ El <strong>trabajo de pensar</strong>: planear, coordinar, dar seguimiento, recordar, redactar, investigar. Mueve información y sostiene contexto.</li>\n  <li>→ El <strong>trabajo de hacer</strong>: cocinar, tatuar, manejar, repartir, vender. Mueve materia, o se gasta en criterio y atención.</li>\n</ul>\n\n<p>Casi todo el contenido sobre agentes mete las dos capas en una sola palabra, \"automatización\", y luego promete automatizar ambas. En la práctica, los agentes son dueños de la primera capa y no pueden tocar la segunda. Un modelo puede planear el calendario de la cocina. No puede cocinar el platillo. Un modelo puede redactar la respuesta. No puede leer el ambiente frente a un cliente de tatuaje.</p>\n\n<p>Deja de tratar la autonomía como la meta. Trata la división como el diseño.</p>\n\n<h2>2. La división</h2>\n\n<p>Una vez que ves las dos capas, la línea es fácil.</p>\n\n<p><strong>El sistema sostiene:</strong> planeación y orden de tareas · coordinación entre proyectos, personas y herramientas · el registro: bitácoras, encargos, lo que de verdad pasó · borradores · investigación · revisión · agendado.</p>\n\n<p><strong>La persona es dueña de:</strong> el trabajo físico · la conversación con el cliente · las decisiones que de verdad pesan · la aprobación final, la publicación, el envío · todo lo que necesita un cuerpo en un cuarto.</p>\n\n<p>Nombrar la línea no es una limitación que acepté. Es la decisión que hace que el sistema funcione.</p>\n\n<h2>3. Qué corre de verdad en la capa de pensamiento</h2>\n\n<p>Las abstracciones son baratas. Esta es la división dentro de cada negocio:</p>\n\n<ul>\n  <li>→ <strong>Comida preparada:</strong> genera el menú semanal, consolida pedidos, planea la cocina, arma las rutas de entrega, calcula macros. Cocinar, empacar, manejar: humano.</li>\n  <li>→ <strong>Tatuajes:</strong> prepara contenido, redacta posts, da asesoría sobre el oficio. Tatuar: humano.</li>\n  <li>→ <strong>IA:</strong> redacta el hub semanal, hace la investigación, mantiene el calendario honesto sobre lo que ya se publicó. La voz, la edición, la publicación: humano.</li>\n  <li>→ <strong>Distribución:</strong> encuentra a los fundadores correctos, redacta una respuesta a la medida, registra datos reales de contacto. El envío: humano.</li>\n</ul>\n\n<p>La misma forma en los cuatro. El sistema piensa. Las manos siguen siendo mías.</p>\n\n<h2>4. Arquitectura, no concesión</h2>\n\n<p>Es tentador leer la división como \"los agentes todavía no están lo bastante buenos\". Mal enfoque. Mal diseño.</p>\n\n<p>El trabajo real del sistema es la <strong>coordinación</strong>, no la mano de obra. Coordinar es sostener contexto a través del tiempo, las personas y las herramientas: recordar lo que se decidió, seguir lo que está pendiente, conectar un menú con un pedido, con una ruta, con un pago. Invisible, sin fin, y justo donde alguien que opera quema sus mejores horas sin producir nada. Es el impuesto que pagas para que las piezas se sigan hablando.</p>\n\n<p>Pon el sistema ahí. Deja a la persona donde se necesitan criterio y cuerpos. Diseña el traspaso a propósito.</p>\n\n<h2>5. Las puertas de aprobación</h2>\n\n<p>La parte más importante del diseño es dónde se detiene el sistema.</p>\n\n<ul>\n  <li>→ Nada se publica sin mí. El sistema redacta. Yo le doy publicar.</li>\n  <li>→ Nada se envía sin mí. El sistema prepara. Yo decido.</li>\n  <li>→ Ningún pago se mueve sin mí. El sistema da seguimiento. Una persona confirma.</li>\n</ul>\n\n<p>Esto no es fricción para quitar después. Es el límite que lo vuelve confiable. El sistema propone. La persona ejecuta.</p>\n\n<p>Un sistema de agentes que ejecuta algo sin ti no es más avanzado. Es menos responsable.</p>\n\n<h2>6. La prueba</h2>\n\n<p>Una pregunta atraviesa cualquier tarea: <strong>¿necesita criterio o un cuerpo?</strong></p>\n\n<ul>\n  <li>→ Criterio o un cuerpo → humano.</li>\n  <li>→ Sostiene contexto y coordina → sistema.</li>\n</ul>\n\n<p>\"Escribe el menú semanal\" → el sistema. \"Cocínalo\" → humano. \"Redacta la respuesta\" → el sistema. \"Envíala y hazte cargo de la relación\" → humano.</p>\n\n<p>La prueba se sostiene porque pregunta por la naturaleza del trabajo, no por la novedad de la semana.</p>\n\n<h2>7. El verdadero desbloqueo</h2>\n\n<p>El sistema no reemplaza el trabajo. Absorbe los cien actos pequeños de sostener, seguir y conectar que viven entre las tareas: la parte que nunca aparece en una lista pendientes pero se come el día.</p>\n\n<p>No menos trabajo. El trabajo correcto, con la atención que merece.</p>\n\n<p>Esa es la diferencia entre alguien que opera y apenas sobrevive a su propia operación, y alguien que logra construir dentro de ella.</p>\n\n<h2>8. Empezar de cero</h2>\n\n<p>No automatices el trabajo primero. Mapea la coordinación.</p>\n\n<p>Pasa una hora honesta listando cada tarea real de tu semana, no las tareas que crees que haces, sino las que de verdad haces. Marca cada una con la prueba. Vas a encontrar que el montón de coordinación es más grande de lo que esperabas, y que es justo la capa que un sistema de agentes sostiene bien. El montón de hacer es más chico, y es la parte que vale la pena proteger.</p>\n\n<p>Automatiza la coordinación primero. Deja el trabajo en manos humanas a propósito. Luego diseña el traspaso.</p>\n\n<p><strong>La coordinación es el impuesto. El sistema lo paga. El trabajo se lleva toda mi atención.</strong></p>\n\n<p><strong>El único movimiento de esta semana:</strong> Lista cada tarea de tu operación. Marca cada una: <em>¿criterio o un cuerpo?</em> → humano. <em>¿sostiene contexto y coordina?</em> → sistema. Mueve una de las segundas esta semana.</p>";
+function applyLang(l){
+  document.documentElement.lang = l;
+  document.title=I18N[l].title;
+  document.getElementById('article-body').innerHTML = (l==='es' ? ES_BODY : EN_BODY);
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(I18N[l][k]!==undefined) el.innerHTML=I18N[l][k];
+  });
+  document.getElementById('langBtn').textContent = l==='en' ? 'ES' : 'EN';
+}
+function toggleLang(){lang = lang==='en' ? 'es' : 'en'; applyLang(lang);}
+applyLang('en');
+
+/* Menu movil */
+function toggleMenu(){document.querySelector('.nav-links').classList.toggle('open')}
+document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelector('.nav-links').classList.remove('open')}));
+</script>
+</body>
+</html>

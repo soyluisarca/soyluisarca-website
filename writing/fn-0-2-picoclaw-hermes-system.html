@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How I Built a 24/7 Personal Agent System Using Picoclaw and Hermes — Luis Arriaga</title>
+<meta name="description" content="How to connect two agents — Picoclaw on an edge device and Hermes on a laptop — into a single, resilient, always-on personal agent system. Architecture, seams, and design principles. No install steps.">
+<link rel="canonical" href="https://soyluisarca.com/writing/fn-0-2-picoclaw-hermes-system.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="How I Built a 24/7 Personal Agent System Using Picoclaw and Hermes">
+<meta property="og:description" content="Two agents — Picoclaw on an edge device and Hermes on a laptop — connected into a single, resilient, always-on personal agent system.">
+<meta property="og:url" content="https://soyluisarca.com/writing/fn-0-2-picoclaw-hermes-system.html">
+<meta property="og:image" content="https://www.soyluisarca.com/assets/cover-fn-0-2-picoclaw-hermes-system.png">
+<meta property="og:site_name" content="soyluisarca.com">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How I Built a 24/7 Personal Agent System Using Picoclaw and Hermes">
+<meta name="twitter:description" content="Two agents connected into a single, resilient, always-on personal agent system.">
+<meta name="twitter:image" content="https://www.soyluisarca.com/assets/cover-fn-0-2-picoclaw-hermes-system.png">
+
+<!-- Google Fonts: Space Grotesk + Inter (mismas del sitio) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============ PALETA CENIZA (monocromo frio) — identica a index.html ============ */
+:root{
+  --tinta:#0A0A0B;--grafito:#1C1D1F;--carbon:#2E3033;--acero:#4A4D52;--pizarra:#6E727A;
+  --plata:#9BA0A8;--humo:#C7CBD1;--perla:#E6E8EB;--hueso:#F4F5F6;--blanco:#FFFFFF;
+  --st:'Space Grotesk',sans-serif;--inter:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px;font-size:16px}
+body{font-family:var(--inter);background:var(--hueso);color:var(--tinta);line-height:1.6;-webkit-font-smoothing:antialiased}
+nav{position:sticky;top:0;z-index:100;background:var(--blanco);border-bottom:1px solid var(--humo)}
+.nav-inner{max-width:1120px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--st);font-weight:700;font-size:18px;letter-spacing:-.5px;color:var(--tinta);text-decoration:none}
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{color:var(--acero);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--tinta)}
+.lang-btn{font-family:var(--st);font-size:12px;font-weight:600;padding:6px 14px;border:1px solid var(--carbon);border-radius:100px;background:none;cursor:pointer;color:var(--tinta);transition:.2s}
+.lang-btn:hover{background:var(--tinta);color:var(--blanco)}
+.menu-btn{display:none;background:none;border:none;font-size:24px;color:var(--tinta);cursor:pointer}
+.hero{background:var(--tinta);color:var(--blanco);padding:64px 24px 58px}
+.hero-inner{max-width:1120px;margin:0 auto}
+.kicker{font-family:var(--st);font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--plata);margin-bottom:26px}
+.hero .meta{margin-top:0;font-size:14px;color:var(--pizarra)}
+.hero .meta b{color:var(--humo);font-weight:500}
+.hero .meta .lang{font-family:var(--st);font-size:10px;letter-spacing:1.5px;border:1px solid var(--carbon);padding:2px 9px;border-radius:100px;margin-left:10px}
+.article-wrap{padding:72px 24px 90px}
+.article{max-width:760px;margin:0 auto}
+.article p{font-size:17.5px;color:var(--acero);line-height:1.78;margin-bottom:22px}
+.article h1{font-family:var(--st);font-weight:600;font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-.8px;color:var(--tinta);margin:0 0 30px}
+.article h2{font-family:var(--st);font-weight:600;font-size:clamp(21px,2.8vw,28px);line-height:1.25;letter-spacing:-.4px;color:var(--tinta);margin:56px 0 18px;padding-top:22px;border-top:1px solid var(--humo)}
+.article strong{color:var(--tinta);font-weight:600}
+.article em{font-style:italic;color:var(--tinta)}
+.article ul{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-direction:column;gap:14px}
+.article li{position:relative;padding-left:20px;font-size:16.5px;color:var(--acero);line-height:1.72}
+.article li:before{content:"";position:absolute;left:0;top:12px;width:9px;height:1px;background:var(--plata)}
+.article li strong{color:var(--tinta);font-weight:600}
+.cover-frame{width:100%;aspect-ratio:5/2;overflow:hidden;border-radius:12px;margin:0 0 34px;display:block;position:relative}
+.cover-frame img{width:100%;height:100%;object-fit:cover;display:block;border:none;border-radius:0;margin:0}
+.cover-frame.empty{border:1px dashed var(--humo);opacity:.4}
+.back{margin-top:64px;padding-top:28px;border-top:1px solid var(--humo)}
+.back a{font-family:var(--st);font-weight:600;font-size:14px;color:var(--tinta);text-decoration:none}
+.back a:hover{opacity:.7}
+footer{background:var(--tinta);color:var(--blanco);padding:50px 24px;text-align:center}
+footer .h{font-family:var(--st);font-weight:600;font-size:20px;margin-bottom:10px}
+footer .line{color:var(--pizarra);font-size:13px}
+footer .line a{color:var(--plata);text-decoration:none}
+footer .line a:hover{color:var(--blanco)}
+@media(max-width:760px){
+  .nav-links{display:none}
+
+  .nav-links.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--blanco);padding:16px 24px;border-bottom:1px solid var(--humo);gap:20px}
+  .menu-btn{display:block;margin-left:12px;padding:0}
+  .hero{padding:52px 20px 46px}
+  .article-wrap{padding:52px 20px 72px}
+  .article p{font-size:17px}
+}
+</style>
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-B6ZK3ZRVG6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-B6ZK3ZRVG6');
+</script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="../">soyluisarca</a>
+    <div class="nav-links">
+      <a href="../#sobre" data-i18n="nav_sobre">about</a>
+      <a href="../#proyectos" data-i18n="nav_proyectos">projects</a>
+      <a href="../#github" data-i18n="nav_github">github</a>
+      <a href="./" class="active" data-i18n="nav_writing">field notes</a>
+      <a href="../#contacto" data-i18n="nav_contacto">contact</a>    
+    </div>
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">ES</button>
+    <button class="menu-btn" onclick="toggleMenu()">&#9776;</button>
+  </div>
+</nav>
+
+<!-- CABECERA -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker" data-i18n="kicker">Field Notes · FN 0.2</div>
+    <div class="meta"><b>Luis Arriaga</b> · <span data-i18n="date">Agosto 2026</span><span class="lang">EN</span></div>
+  </div>
+</header>
+
+<main class="article-wrap">
+  <article class="article" id="article-body"></article>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="h">soyluisarca</div>
+  <div class="line">© 2026 · <a href="../">soyluisarca.com</a></div>
+</footer>
+
+<script>
+const I18N = {
+  es: {
+    title:"How I Built a 24/7 Personal Agent System Using Picoclaw and Hermes — Luis Arriaga",
+    nav_sobre:"sobre",nav_proyectos:"proyectos",nav_github:"github",nav_writing:"field notes",nav_contacto:"contacto",
+    kicker:"Field Notes · FN 0.2",date:"Agosto 2026",back:"← Todos los artículos",
+    body:`<div class="cover-frame"><img src="../assets/cover-fn-0-2-picoclaw-hermes-system.png" alt="Field Notes" loading="eager"></div>
+<h1>Cómo construí un sistema de agentes personal 24/7 con Picoclaw y Hermes</h1>
+
+<p>La mayoría renta su infraestructura de agentes. Yo dejé de hacerlo.</p>
+
+<p>Esta guía explica cómo conectar dos agentes — Picoclaw en un dispositivo edge y Hermes en una laptop — en un solo sistema de agentes personal, resiliente y siempre encendido. Sin pasos de instalación. Solo la arquitectura, las costuras y los principios de diseño que lo hacen poderoso.</p>
+
+<h2>1. El dispositivo edge: capa de recolección autónoma —</h2>
+
+<p>Un OnePlus Nord CE 2 Lite 5G reciclado actúa como el host 24/7. Dentro de Termux, Picoclaw corre como un solo binario en Go con menos de 10MB de RAM dentro de proot/chroot.</p>
+
+<ul>
+  <li>→ <strong>Por qué importa:</strong> Android es barato, silencioso y siempre está encendido.</li>
+  <li>→ <strong>Por qué importa:</strong> Picoclaw consume casi nada de recursos.</li>
+  <li>→ <strong>Por qué importa:</strong> consigues recolección continua sin gastar tokens ni depender del uptime de la nube.</li>
+</ul>
+
+<p>El trabajo de Picoclaw: recolectar, monitorear y ejecutar tareas ligeras mientras la laptop está apagada.</p>
+
+<h2>2. La laptop: capa cognitiva y de orquestación —</h2>
+
+<p>Hermes (Nous Research) corre bajo WSL. Es el agente de razonamiento: planeación, estrategia, generación de contenido, diagnósticos.</p>
+
+<p>El trabajo de Hermes: procesar deltas, tomar decisiones y lanzar subagentes.</p>
+
+<h2>3. La costura: servidor de memoria compartida —</h2>
+
+<p>Ambos agentes se comunican a través de memoria_server.py en el puerto 18888. Es un puente simple de archivos/carpetas donde cada agente lee y escribe JSON persistente.</p>
+
+<ul>
+  <li>→ <strong>Por qué importa:</strong> sin complejidad de RPC.</li>
+  <li>→ <strong>Por qué importa:</strong> sin APIs frágiles.</li>
+  <li>→ <strong>Por qué importa:</strong> la memoria sobrevive a los cambios de modelo.</li>
+  <li>→ <strong>Por qué importa:</strong> los agentes se mantienen desacoplados pero sincronizados.</li>
+</ul>
+
+<p>Esta costura es la columna vertebral del sistema.</p>
+
+<h2>4. Red y señalización: Tailscale + MQTT —</h2>
+
+<p><strong>Tailscale</strong> (malla WireGuard): cifrado, de extremo a extremo, cero puertos expuestos. Ambos dispositivos se ven como si estuvieran en la misma LAN.</p>
+
+<p><strong>MQTT</strong> (Mosquitto): pub/sub de JSON plano para:</p>
+
+<ul>
+  <li>→ health checks.</li>
+  <li>→ lecturas y escrituras de memoria.</li>
+  <li>→ disparadores de eventos.</li>
+  <li>→ señalización entre agentes.</li>
+</ul>
+
+<p><strong>Por qué importa:</strong> MQTT te da señalización predecible y de baja latencia. Tailscale te da redes seguras y sin configuración. Juntos hacen que el sistema se sienta como una sola máquina.</p>
+
+<h2>5. El flujo: cómo se mueve el trabajo por el sistema —</h2>
+
+<ul>
+  <li>→ Android recolecta 24/7 — <strong>cero tokens. Cero dependencia de la nube.</strong></li>
+  <li>→ Hermes despierta cada mañana — <strong>solo jala los deltas nuevos de la memoria compartida.</strong></li>
+  <li>→ Hermes procesa, decide y lanza subagentes — <strong>contenido, estrategia, diagnósticos.</strong></li>
+  <li>→ Hermes escribe el estado nuevo de vuelta a la memoria compartida — <strong>Picoclaw lo toma al instante.</strong></li>
+</ul>
+
+<p>Resultado: <strong>80–90% de ahorro de tokens</strong> comparado con mandar todo el historial en cada llamada.</p>
+
+<h2>6. Lo que desbloquea esta arquitectura —</h2>
+
+<ul>
+  <li>→ Recolección de noticias y señales durante la noche con la laptop apagada.</li>
+  <li>→ Memoria persistente que sobrevive a los cambios de modelo.</li>
+  <li>→ Monitoreo 24/7 a costo casi nulo.</li>
+  <li>→ Un stack de agente personal que no depende del uptime de la nube.</li>
+  <li>→ Un sistema multi-agente real corriendo en hardware que ya tienes.</li>
+</ul>
+
+<p>La infraestructura de agentes personales se está moviendo de la nube a los dispositivos edge. Esta es la forma de lo que viene.</p>
+
+    <div class="back"><a href="./" data-i18n="back">← Todos los artículos</a></div>`
+  },
+  en: {
+    title:"How I Built a 24/7 Personal Agent System Using Picoclaw and Hermes — Luis Arriaga",
+    nav_sobre:"about",nav_proyectos:"projects",nav_github:"github",nav_writing:"field notes",nav_contacto:"contact",
+    kicker:"Field Notes · FN 0.2",date:"August 2026",back:"← All articles",
+    body:`<div class="cover-frame"><img src="../assets/cover-fn-0-2-picoclaw-hermes-system.png" alt="Field Notes" loading="eager"></div>
+<h1>How I Built a 24/7 Personal Agent System Using Picoclaw and Hermes</h1>
+
+<p>Most people rent their agent infrastructure. I stopped.</p>
+
+<p>This guide explains how to connect two agents — Picoclaw on an edge device and Hermes on a laptop — into a single, resilient, always-on personal agent system. No installation steps. Only the architecture, the seams, and the design principles that make it powerful.</p>
+
+<h2>1. The Edge Device: Autonomous Collection Layer —</h2>
+
+<p>A recycled OnePlus Nord CE 2 Lite 5G acts as the 24/7 host. Inside Termux, Picoclaw runs as a single Go binary under 10MB RAM inside proot/chroot.</p>
+
+<ul>
+  <li>→ <strong>Why this matters:</strong> Android is cheap, silent, and always on.</li>
+  <li>→ <strong>Why this matters:</strong> Picoclaw consumes almost no resources.</li>
+  <li>→ <strong>Why this matters:</strong> you get continuous collection without burning tokens or depending on cloud uptime.</li>
+</ul>
+
+<p>Picoclaw's job: collect, monitor, and execute lightweight tasks while the laptop is off.</p>
+
+<h2>2. The Laptop: Cognitive &amp; Orchestration Layer —</h2>
+
+<p>Hermes (Nous Research) runs under WSL. This is the reasoning agent: planning, strategy, content generation, diagnostics.</p>
+
+<p>Hermes's job: process deltas, make decisions, and spawn sub-agents.</p>
+
+<h2>3. The Seam: Shared Memory Server —</h2>
+
+<p>Both agents communicate through memoria_server.py on port 18888. It's a simple file/folder bridge where each agent reads and writes persistent JSON.</p>
+
+<ul>
+  <li>→ <strong>Why this matters:</strong> no RPC complexity.</li>
+  <li>→ <strong>Why this matters:</strong> no fragile APIs.</li>
+  <li>→ <strong>Why this matters:</strong> memory persists across model swaps.</li>
+  <li>→ <strong>Why this matters:</strong> agents stay decoupled but synchronized.</li>
+</ul>
+
+<p>This seam is the backbone of the system.</p>
+
+<h2>4. Networking &amp; Signaling: Tailscale + MQTT —</h2>
+
+<p><strong>Tailscale</strong> (WireGuard mesh): encrypted, end-to-end, zero exposed ports. Both devices see each other as if they were on the same LAN.</p>
+
+<p><strong>MQTT</strong> (Mosquitto): flat JSON pub/sub for:</p>
+
+<ul>
+  <li>→ health checks.</li>
+  <li>→ memory reads/writes.</li>
+  <li>→ event triggers.</li>
+  <li>→ agent-to-agent signaling.</li>
+</ul>
+
+<p><strong>Why this matters:</strong> MQTT gives you predictable, low-latency signaling. Tailscale gives you secure, zero-config networking. Together, they make the system feel like a single machine.</p>
+
+<h2>5. The Flow: How Work Moves Through the System —</h2>
+
+<ul>
+  <li>→ Android collects 24/7 — <strong>zero tokens. Zero cloud dependency.</strong></li>
+  <li>→ Hermes wakes up each morning — <strong>pulls only new deltas from shared memory.</strong></li>
+  <li>→ Hermes processes, decides, and spawns sub-agents — <strong>content, strategy, diagnostics.</strong></li>
+  <li>→ Hermes writes new state back to shared memory — <strong>Picoclaw picks it up instantly.</strong></li>
+</ul>
+
+<p>Result: <strong>80–90% token savings</strong> compared to shipping full history every call.</p>
+
+<h2>6. What This Architecture Unlocks —</h2>
+
+<ul>
+  <li>→ Overnight news and signal collection with the laptop off.</li>
+  <li>→ Persistent memory that survives model swaps.</li>
+  <li>→ 24/7 monitoring at near-zero cost.</li>
+  <li>→ A personal agent stack that doesn't depend on cloud uptime.</li>
+  <li>→ A real multi-agent system running on hardware you already own.</li>
+</ul>
+
+<p>Personal agent infrastructure is moving off the cloud and onto edge devices. This is the shape of what's next.</p>
+
+    <div class="back"><a href="./" data-i18n="back">← All articles</a></div>`
+  }
+};
+
+let lang='en';
+function applyLang(l){
+  document.documentElement.lang = l;
+  document.title=I18N[l].title;
+  document.getElementById('article-body').innerHTML=I18N[l].body;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(I18N[l][k]!==undefined) el.innerHTML=I18N[l][k];
+  });
+  document.getElementById('langBtn').textContent = l==='en' ? 'ES' : 'EN';
+}
+function toggleLang(){lang = lang==='en' ? 'es' : 'en'; applyLang(lang);}
+const params=new URLSearchParams(window.location.search);
+if(params.get('lang')==='es') lang='es';
+applyLang(lang);
+
+/* Menu movil */
+function toggleMenu(){document.querySelector('.nav-links').classList.toggle('open')}
+document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelector('.nav-links').classList.remove('open')}));
+</script>
+</body>
+</html>

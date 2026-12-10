@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One system, three projects: what is shared and what is sealed — Luis Arriaga</title>
+<meta name="description" content="One agent system holds three projects — meal prep, a tattoo career, and this brand — without mixing what must stay separate. The architecture behind the shared layer.">
+<link rel="canonical" href="https://soyluisarca.com/writing/one-system-three-projects.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="One system, three projects: what is shared and what is sealed">
+<meta property="og:description" content="One agent system holds three projects — meal prep, a tattoo career, and this brand — without mixing what must stay separate.">
+<meta property="og:url" content="https://soyluisarca.com/writing/one-system-three-projects.html">
+<meta property="og:image" content="https://soyluisarca.com/assets/pilar2-cover.png">
+<meta property="og:site_name" content="soyluisarca.com">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="One system, three projects: what is shared and what is sealed">
+<meta name="twitter:description" content="One agent system holds three projects without mixing what must stay separate.">
+<meta name="twitter:image" content="https://soyluisarca.com/assets/pilar2-cover.png">
+
+<!-- Google Fonts: Space Grotesk + Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --tinta:#0A0A0B;--grafito:#1C1D1F;--carbon:#2E3033;--acero:#4A4D52;
+  --pizarra:#6E727A;--plata:#9BA0A8;--humo:#C7CBD1;--perla:#E6E8EB;
+  --hueso:#F4F5F6;--blanco:#FFFFFF;--st:'Space Grotesk',sans-serif;--inter:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px;font-size:16px}
+body{font-family:var(--inter);background:var(--hueso);color:var(--tinta);line-height:1.6;-webkit-font-smoothing:antialiased}
+nav{position:sticky;top:0;z-index:100;background:var(--blanco);border-bottom:1px solid var(--humo)}
+.nav-inner{max-width:1120px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--st);font-weight:700;font-size:18px;letter-spacing:-.5px;color:var(--tinta);text-decoration:none}
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{color:var(--acero);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--tinta)}
+.lang-btn{font-family:var(--st);font-size:12px;font-weight:600;padding:6px 14px;border:1px solid var(--carbon);border-radius:100px;background:none;cursor:pointer;color:var(--tinta);transition:.2s}
+.lang-btn:hover{background:var(--tinta);color:var(--blanco)}
+.menu-btn{display:none;background:none;border:none;font-size:24px;color:var(--tinta);cursor:pointer}
+.hero{background:var(--tinta);color:var(--blanco);padding:64px 24px 58px}
+.hero-inner{max-width:1120px;margin:0 auto}
+.kicker{font-family:var(--st);font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--plata);margin-bottom:26px}
+.hero .meta{margin-top:0;font-size:14px;color:var(--pizarra)}
+.hero .meta b{color:var(--humo);font-weight:500}
+.hero .meta .lang{font-family:var(--st);font-size:10px;letter-spacing:1.5px;border:1px solid var(--carbon);padding:2px 9px;border-radius:100px;margin-left:10px}
+.article-wrap{padding:72px 24px 90px}
+.article{max-width:760px;margin:0 auto}
+.article p{font-size:17.5px;color:var(--acero);line-height:1.78;margin-bottom:22px}
+.article h1{font-family:var(--st);font-weight:600;font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-.8px;color:var(--tinta);margin:0 0 30px}
+.article h2{font-family:var(--st);font-weight:600;font-size:clamp(21px,2.8vw,28px);line-height:1.25;letter-spacing:-.4px;color:var(--tinta);margin:56px 0 18px;padding-top:22px;border-top:1px solid var(--humo)}
+.article strong{color:var(--tinta);font-weight:600}
+.article em{font-style:italic;color:var(--tinta)}
+.article ul{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-direction:column;gap:14px}
+.article li{position:relative;padding-left:20px;font-size:16.5px;color:var(--acero);line-height:1.72}
+.article li:before{content:"";position:absolute;left:0;top:12px;width:9px;height:1px;background:var(--plata)}
+.article li strong{color:var(--tinta);font-weight:600}
+.cover-frame{width:100%;aspect-ratio:5/2;overflow:hidden;border-radius:12px;margin:0 0 34px;display:block}
+.cover-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.figure{margin:34px 0;border-radius:12px;overflow:hidden;border:1px solid var(--carbon)}
+.figure img{width:100%;height:auto;display:block}
+.figure .cap{padding:14px 18px;font-size:14px;color:var(--pizarra);background:var(--grafito);border-top:1px solid var(--carbon);line-height:1.5}
+.back{margin-top:64px;padding-top:28px;border-top:1px solid var(--humo)}
+.back a{font-family:var(--st);font-weight:600;font-size:14px;color:var(--tinta);text-decoration:none}
+.back a:hover{opacity:.7}
+footer{background:var(--tinta);color:var(--blanco);padding:50px 24px;text-align:center}
+footer .h{font-family:var(--st);font-weight:600;font-size:20px;margin-bottom:10px}
+footer .line{color:var(--pizarra);font-size:13px}
+footer .line a{color:var(--plata);text-decoration:none}
+footer .line a:hover{color:var(--blanco)}
+@media(max-width:760px){
+  .nav-links{display:none}
+
+  .nav-links.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--blanco);padding:16px 24px;border-bottom:1px solid var(--humo);gap:20px}
+  .menu-btn{display:block;margin-left:12px;padding:0}
+  .hero{padding:52px 20px 46px}
+  .article-wrap{padding:52px 20px 72px}
+  .article p{font-size:17px}
+}
+</style>
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-B6ZK3ZRVG6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-B6ZK3ZRVG6');
+</script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="../">soyluisarca</a>
+    <div class="nav-links">
+      <a href="../#sobre" data-i18n="nav_sobre">about</a>
+      <a href="../#proyectos" data-i18n="nav_proyectos">projects</a>
+      <a href="../#github" data-i18n="nav_github">github</a>
+      <a href="./" class="active" data-i18n="nav_writing">field notes</a>
+      <a href="../#contacto" data-i18n="nav_contacto">contact</a>    
+    </div>
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">ES</button>
+    <button class="menu-btn" onclick="toggleMenu()">&#9776;</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker" data-i18n="kicker">Field notes · Article</div>
+    <div class="meta"><b>Luis Arriaga</b> · <span data-i18n="date">September 2026</span><span class="lang">EN</span></div>
+  </div>
+</header>
+
+<main class="article-wrap">
+  <article class="article" id="article-body"></article>
+</main>
+
+<footer>
+  <div class="h">soyluisarca</div>
+  <div class="line">© 2026 · <a href="../">soyluisarca.com</a></div>
+</footer>
+
+<script>
+const I18N = {
+  es: {
+    title:"One system, three projects: what is shared and what is sealed — Luis Arriaga",
+    kicker:"Field notes · Artículo",date:"Septiembre 2026",back:"← Todos los artículos",
+    body:`<div class="cover-frame"><img src="../assets/pilar2-cover.png" alt="Portada — Un sistema, tres proyectos"></div>
+<h1>Un sistema, tres proyectos: qué se comparte y qué queda sellado</h1>
+
+<p>Opero tres proyectos en un solo sistema de agentes: un meal prep, mi carrera como artista de tatuaje, y esta marca. Clientes distintos. Precios distintos. Mundos distintos. Una capa de coordinación debajo de los tres.</p>
+
+<p>Mantén esa línea en mente, porque es toda la arquitectura: algunas cosas se comparten para que los proyectos corran sin chocar, y otras quedan selladas para que cada proyecto siga siendo él mismo. El trabajo es decidir cuál es cuál — y sostener la línea cuando se vuelve cómodo difuminarla.</p>
+
+<h2>1. La capa compartida —</h2>
+
+<p>Tres proyectos, una cabeza de coordinación. Lo que cada uno heredó del mismo sistema:</p>
+
+<ul>
+  <li>→ <strong>El calendario.</strong> Una agenda, una fuente de verdad. Cuando una entrega del meal prep, una consulta de tatuaje y una fecha de contenido están en la misma cuadrícula, nada choca. Cuando algo se agenda, está agendado.</li>
+  <li>→ <strong>La memoria.</strong> Lo que se decidió, lo pendiente, lo que pasó. Escrito una vez, leído por cada proyecto que lo necesita. Sin seguimiento duplicado, sin "creo que eso ya lo manejamos".</li>
+  <li>→ <strong>La mesa de coordinación.</strong> Un lugar para recibir handoffs, un lugar para recibir aprobaciones. El operador no persigue tres hilos separados; la coordinación llega a una puerta.</li>
+  <li>→ <strong>El trabajo de pensamiento.</strong> Investigación, borradores, planeación, rutas. El sistema sostiene la capa que mueve información. Entre proyectos lo hace sin recordar de qué cocina o qué silla vino.</li>
+</ul>
+
+<p>Nada de esto es magia. Es la maquinaria aburrida que evita que tres mundos separados se coman el contexto entre ellos. Un sistema, tres proyectos. Ese es el punto.</p>
+
+<h2>2. La prueba del meal prep —</h2>
+
+<p>El meal prep es joven. Cinco semanas, y ya muestra el corte en su forma más limpia.</p>
+
+<ul>
+  <li>→ <strong>Compartido:</strong> la investigación del menú, la planeación semanal, la lista de pedidos, la ruta de entrega, el registro de cada venta.</li>
+  <li>→ <strong>Sellado:</strong> la receta. La cocina. El efectivo. Lo que va al contenedor no es decisión del sistema.</li>
+</ul>
+
+<p>El sistema puede investigar una tendencia y redactar un menú que le quede. No puede verificar si el pollo está a la temperatura correcta. No puede decidir que esta noche la cocina cambia ganancia por frescura porque un cliente frecuente tuvo una mala semana. Ese juicio es humano, y pasa junto a la estufa.</p>
+
+<p><strong>El sistema planea la semana. La cocina decide el plato.</strong></p>
+
+<h2>3. La prueba del tatuaje —</h2>
+
+<p>Mismo corte, diferente sala. Mi carrera de tatuador corre sobre portafolios, decisiones de precio, comunicación con clientes, y seguimiento post-tatuaje.</p>
+
+<ul>
+  <li>→ <strong>Compartido:</strong> las matemáticas de precio, los borradores de aftercare, la lectura semanal de mi Instagram, las notas de seguimiento.</li>
+  <li>→ <strong>Sellado:</strong> el diseño en la silla. La lectura del cliente frente a mí. La tinta entrando.</li>
+</ul>
+
+<p>El agente puede ayudarme a calcular precio por estilo y ubicación, y avisar si los números tienen sentido. Puede decirme qué dice el portafolio que está llamando la atención esta semana. No puede leer al cliente que dice "estoy bien" y no lo está. No puede sostener la máquina. No puede asumir responsabilidad por algo que quedará en la piel para siempre.</p>
+
+<p><strong>Coordinación al sistema. Juicio en la silla.</strong></p>
+
+<h2>4. Por qué importan las fronteras —</h2>
+
+<p>La tentación es la eficiencia: darle al sistema un poco más, dejar que alise las orillas, dejar que difumine. Eso es exactamente cuando sale mal.</p>
+
+<p>En el momento en que el sistema empieza a decidir qué sirve la cocina, o qué se tatúa en la silla, deja de ser una herramienta y se vuelve un socio fantasma sin nada en juego. No tiene reputación que proteger, ni cliente al que mirar a los ojos, ni plato que un cliente realmente coma. Las decisiones tomadas a esa distancia son decisiones de nadie.</p>
+
+<p>Tres proyectos no es tres sombras de una marca. Es una cabeza y tres personas que responden por el trabajo. La coordinación compartida hace a los proyectos rápidos. El juicio sellado los hace honestos. Ambos son el diseño, no un compromiso.</p>
+
+<h2>5. Lo que cambia con un sistema —</h2>
+
+<p>Antes de un sistema para tres proyectos: caos. Tres calendarios que discutían, tres memorias que olvidaban, tres mesas que competían por atención, todo perdido entre ellos. La carga de coordinación se comía el día antes de empezar el trabajo.</p>
+
+<p>Después: la carga cae a casi cero. Cada proyecto recibe una parte de la capa de pensamiento que no habría tenido solo. La lectura semanal del portafolio existe porque una cabeza compartida la corre. Las notas de seguimiento no se caen porque la memoria compartida las sostiene. El sistema crece. La distinción se sostiene.</p>
+
+<p>No "un sistema corre tres proyectos." Un sistema sostiene la coordinación. Tres proyectos sostienen lo que queda sellado.</p>
+
+<h2>6. El principio —</h2>
+
+<p><strong>Un sistema sostiene la coordinación. Tres proyectos son dueños de lo que queda sellado.</strong></p>
+
+<p>En la capa compartida, sé generoso: pon el calendario, la memoria, la coordinación juntos y déjalos fluir. En la capa sellada, sé absoluto: la cocina, la silla y la voz nunca cruzan.</p>
+
+<p><strong>El movimiento de esta semana:</strong> Elige una cosa que tus proyectos comparten — calendario, notas de seguimiento, coordinación — y muévela a la capa compartida. Luego escribe lo que no estás mezclando. Mantén la frontera a propósito. Corre una semana. Mantén el registro. Muestra las costuras.</p>
+
+    <div class="back"><a href="./" data-i18n="back">← Todos los artículos</a></div>`
+  },
+  en: {
+    title:"One system, three projects: what is shared and what is sealed — Luis Arriaga",
+    kicker:"Field notes · Article",date:"September 2026",back:"← All articles",
+    body:`<div class="cover-frame"><img src="../assets/pilar2-cover.png" alt="Cover — One system, three projects"></div>
+<h1>One system, three projects: what is shared and what is sealed</h1>
+
+<p>I run three projects on one agent system: a meal prep, my career as a tattoo artist, and this brand. Different customers. Different prices. Different worlds. One coordinating layer sits below all three.</p>
+
+<p>Keep that line in mind, because it is the whole architecture: some things are shared so the projects run without collisions, and some things are sealed so each project stays itself. The work is deciding which is which — and holding the line when it gets comfortable to blur it.</p>
+
+<h2>1. The shared layer —</h2>
+
+<p>Three projects, one coordinating brain. What each of them inherited from the same system:</p>
+
+<ul>
+  <li>→ <strong>The calendar.</strong> One schedule, one source of truth. When a meal prep delivery and a tattoo consult and a content deadline sit in the same grid, nothing collides. When something is scheduled, it is scheduled.</li>
+  <li>→ <strong>The memory.</strong> What was decided, what is pending, what happened. Written once, read by every project that needs it. No duplicate tracking, no "I think we already handled that."</li>
+  <li>→ <strong>The inbox for coordination.</strong> One place to receive handoffs, one place to receive approvals. The operator does not chase three separate threads; the coordination arrives at one door.</li>
+  <li>→ <strong>The thinking work.</strong> Research, drafting, planning, routing. The system holds the layer that moves information. Across projects it does this without once remembering which kitchen or which chair it came from.</li>
+</ul>
+
+<p>None of this is magic. It is the boring machinery that keeps three separate worlds from eating each other's context. One system, three projects. That is the point.</p>
+
+<h2>2. The meal prep test —</h2>
+
+<p>The meal prep is young. Five weeks in, it already shows the cutoff in its cleanest form.</p>
+
+<ul>
+  <li>→ <strong>Shared:</strong> the menu research, the weekly planning, the order list, the delivery route, the record of every sale.</li>
+  <li>→ <strong>Sealed:</strong> the recipe. The cooking. The cash. What goes in the container is not the system's call.</li>
+</ul>
+
+<p>The system can research a trend and draft a menu that fits it. It cannot check if the chicken is at the right temperature. It cannot decide that tonight the kitchen trades profit for freshness because a regular had a bad week. That judgment is human, and it happens next to the stove.</p>
+
+<p><strong>The system plans the week. The kitchen decides the plate.</strong></p>
+
+<h2>3. The tattoo test —</h2>
+
+<p>Same cutoff, different room. My tattoo career runs on portfolios, pricing decisions, client communication, and aftercare follow-up.</p>
+
+<ul>
+  <li>→ <strong>Shared:</strong> the pricing math, the aftercare drafts, the weekly read of my Instagram, the follow-up notes.</li>
+  <li>→ <strong>Sealed:</strong> the design on the chair. The read of the client in front of me. The ink going in.</li>
+</ul>
+
+<p>The agent can help me calculate pricing for a style and placement, and gate whether the numbers make sense. It can tell me what the portfolio says is getting attention this week. It cannot read the client who says "I'm fine" and is not. It cannot hold the machine. It cannot take responsibility for something that will be on skin for life.</p>
+
+<p><strong>Coordination to the system. Judgment in the chair.</strong></p>
+
+<h2>4. Why the boundaries matter —</h2>
+
+<p>The temptation is efficiency: give the system a little more, let it smooth the edges, let it blur. That is exactly when it goes wrong.</p>
+
+<p>The moment the system starts deciding what the kitchen serves, or what gets inked on the chair, it stops being a tool and becomes a phantom partner with no skin in the game. It has no reputation to protect, no client to look in the eye, no plate a customer actually eats. Decisions made at that distance are decisions made by no one.</p>
+
+<p>Three projects is not three shadows of one brand. It is one brain and three people who answer for the work. Shared coordination keeps the projects fast. Sealed judgment keeps them honest. Both are the design, not a compromise.</p>
+
+<h2>5. What changes with one system —</h2>
+
+<p>Before one system for three projects: chaos. Three calendars that argued, three memories that forgot, three inboxes that competed for attention, everything lost between them. The coordination tax ate the day before the work started.</p>
+
+<p>After: the tax drops to near zero. Each project gets a share of the thinking layer it would not have had alone. The weekly read of the portfolio exists because a shared brain runs it. The follow-up notes do not get dropped because the shared memory holds them. The system grows. The distinction holds.</p>
+
+<p>Not "one system runs three projects." One system holds the coordination. Three projects hold what stays sealed.</p>
+
+<h2>6. The principle —</h2>
+
+<p><strong>One system holds the coordination. Three projects own what stays sealed.</strong></p>
+
+<p>At the shared layer, be generous: put the calendar, the memory, the coordination together and let them flow. At the sealed layer, be absolute: the kitchen, the chair, and the voice never cross.</p>
+
+<p><strong>The one move this week:</strong> Pick one thing your projects share — calendar, tracking notes, coordination — and move it into the shared layer. Then write down what you are not mixing. Keep the boundary on purpose. Run it for a week. Keep the record. Show the seams.</p>
+
+    <div class="back"><a href="./" data-i18n="back">← All articles</a></div>`
+  }
+};
+
+let lang='en';
+function applyLang(l){
+  document.documentElement.lang = l;
+  document.title=I18N[l].title;
+  document.getElementById('article-body').innerHTML=I18N[l].body;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(I18N[l][k]!==undefined) el.innerHTML=I18N[l][k];
+  });
+  document.getElementById('langBtn').textContent = l==='en' ? 'ES' : 'EN';
+}
+function toggleLang(){lang = lang==='en' ? 'es' : 'en'; applyLang(lang);}
+const params=new URLSearchParams(window.location.search);
+if(params.get('lang')==='es') lang='es';
+applyLang(lang);
+
+/* Menu movil */
+function toggleMenu(){document.querySelector('.nav-links').classList.toggle('open')}
+document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelector('.nav-links').classList.remove('open')}));
+</script>
+</body>
+</html>
